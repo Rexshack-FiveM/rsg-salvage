@@ -7,7 +7,7 @@ An underwater salvage job. Players sign up at a dock, take a boat to a search ar
 1. Go to a **salvage dock** (dock icon on the map) and sign up with the worker. This makes salvage diver your working job; switch between jobs with `/jobs`.
 2. Choose **Start shift**. A boat with a full tank appears in the water by the dock.
 3. Get in. The first search area is marked on your map as a blue circle.
-4. Drop the anchor (rsg-hud has one) and dive. You wear a tank with 4 minutes of air, which refills at the surface.
+4. Drop the anchor (rsg-hud has one) and dive. You wear a tank with 4 minutes of air, which refills at the surface. The panel has an air bar, and with a minute left it tells you to go up and beeps. When it is empty you have one normal breath left to get up.
 5. The **sonar** on the panel shows how far the nearest piece is, and pings faster as you get closer. **Hold E** next to a piece to bring it up. An area has 5 pieces.
 6. Take the boat to any salvage dock and press **E** at the marker to sell. You can sell before you have found everything, but a full load earns a bonus.
 7. The next area follows after a few seconds. `/salvageskip` gives up an area while you have nothing on board.

@@ -1,7 +1,7 @@
 :root { --bg: rgba(15, 17, 21, .88); --track: #333945; --muted: #9aa3b2; --accent: #38bdf8; --warn: #fb923c; }
 * { box-sizing: border-box; }
 body { margin: 0; background: transparent; font: 13px system-ui, sans-serif; color: #fff; user-select: none; }
-#panel[hidden], .bar[hidden], .mrow[hidden] { display: none; }
+#panel[hidden], .bar[hidden], .goup[hidden], .mrow[hidden] { display: none; }
 #panel { position: absolute; width: 238px; background: var(--bg); border-radius: 10px; border-top: 3px solid var(--accent); padding: 10px 14px 12px; }
 #panel.right { right: 24px; top: 40%; }
 #panel.left { left: 24px; top: 35%; }
@@ -15,4 +15,10 @@ h1 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercas
 .mrow b.low { color: var(--warn); }
 .bar { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.bar.air { height: 10px; margin-top: 4px; border-radius: 5px; }
+.bar.air.low { outline: 2px solid var(--warn); }
+.bar.air.low i { background: repeating-linear-gradient(45deg, var(--warn) 0 5px, #9a4a10 5px 10px); }
+.goup { margin-top: 7px; padding: 4px 8px; border-radius: 6px; background: var(--warn); color: #1a1206; font-weight: 700; text-align: center; animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .goup { animation: none; } }
 .foot { border-top: 1px solid var(--track); margin-top: 8px; padding-top: 4px; }

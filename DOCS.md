@@ -33,7 +33,7 @@ A shift ends when the diver ends it, changes job, is knocked out, loses the boat
 - With the default settings a full load pays about $130 to $340 (average about $205) and gives about 6 scrap metal. The wage per payday is set in rsg-economy `Config.Payroll.Wages.salvage`.
 
 ## Diving gear
-Put on in the water and taken off in the boat or on land, during a shift only. `Gear.air` is the time under water, `Gear.normalAir` what the player gets back afterwards. The panel shows the air left. `Gear.props` shows the tank and the mask, which other players see too.
+Put on in the water and taken off in the boat or on land, during a shift only. `Gear.air` is the time under water in seconds. The game itself allows no more than 50, so the script counts the tank and keeps the player's own breath full while there is air in it. An empty tank leaves one normal breath to surface, then the player drowns as usual. The panel shows the air left as a bar and a time. From `Gear.lowAir` seconds (60) the bar turns striped and the panel says to go up, with one message and a beep every 5 seconds (`Gear.lowAirSound`); a second message says when the tank is empty. If a shift ends under water, the gear stays on until the player is up. `Gear.props` shows the tank and the mask, which other players see too.
 
 ## Reputation
 Needs rsg-reputation (optional). The points go to its Citizen track; its daily limit of 250 points a track applies to all sources together.

@@ -16,7 +16,8 @@ Config.Boat = { model = 'dinghy', plate = 'DIVE', fuel = 100 } -- plate: up to 4
 -- Diving gear, worn in the water during a shift only.
 Config.Gear = {
     air = 240,         -- seconds under water before the tank is empty; it refills at the surface
-    normalAir = 10.0,  -- seconds without the gear, put back when the shift ends
+    lowAir = 60,       -- seconds left at which the panel, a message and a beep warn the diver
+    lowAirSound = true, -- the beep, every 5 seconds until the diver is up
     props = true,      -- show the tank and the mask
 }
 

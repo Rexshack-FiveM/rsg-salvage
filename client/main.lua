@@ -9,7 +9,7 @@ local panelOn = false
 
 AddEventHandler('rsg-core:client:dataChanged', function(data) player = data end)
 
-local function notify(key, kind) exports['rsg-core']:Notify({ description = L(key), type = kind, icon = 'briefcase' }) end
+local function notify(key, kind, ...) exports['rsg-core']:Notify({ description = L(key, ...), type = kind, icon = 'briefcase' }) end
 
 local function help(key)
     BeginTextCommandDisplayHelp('STRING')
@@ -47,7 +47,7 @@ local function panel()
     SendNUIMessage({ action = 'panel', position = Config.PanelPosition, need = r and r.need, found = r and r.found, load = r and r.load,
         done = state.done, total = state.total,
         text = { title = L('panel_title'), status = L('stage_' .. state.stage), found = L('panel_found'), load = L('panel_load'),
-            sonar = L('panel_sonar'), air = L('panel_air'), done = L('panel_done'), total = L('panel_total') } })
+            sonar = L('panel_sonar'), air = L('panel_air'), goUp = L('panel_go_up'), done = L('panel_done'), total = L('panel_total') } })
 end
 
 ---------------------------------------------------------------- helpers
@@ -89,6 +89,23 @@ end
 
 ---------------------------------------------------------------- diving gear
 local gear, gearProps = false, {}
+local airLeft, lastAir, nextBeep = Config.Gear.air, 0, 0 -- airLeft: seconds left in the tank
+
+-- One message when the air runs low and one when it is gone, with a beep every few seconds in between.
+local function warnAir(before, now)
+    local low = Config.Gear.lowAir
+    if airLeft > low then return end
+    if airLeft <= 0 then
+        if before > 0 then notify('air_empty', 'error') end
+    elseif before > low then
+        notify('air_low', 'error', math.ceil(airLeft))
+        nextBeep = 0
+    end
+    if Config.Gear.lowAirSound and now >= nextBeep then
+        nextBeep = now + 5000
+        PlaySoundFrontend(-1, '5_SEC_WARNING', 'HUD_MINI_GAME_SOUNDSET', true)
+    end
+end
 
 local function dropProps()
     for _, o in ipairs(gearProps) do if DoesEntityExist(o) then DeleteEntity(o) end end
@@ -111,9 +128,20 @@ end
 local function setGear(on)
     local ped = PlayerPedId()
     if on then
+        -- The game allows 50 seconds under water at most (SetPedMaxTimeUnderwater), so the tank is counted here. While
+        -- it holds air the game's own breath is kept full; once empty, the diver has one normal breath to surface.
         -- Repeated while it is worn: a new character model loses these.
+        local now = GetGameTimer()
+        if not gear then airLeft, lastAir = Config.Gear.air, now end
+        if IsPedSwimmingUnderWater(ped) then
+            local before = airLeft
+            airLeft = math.max(0, airLeft - (now - lastAir) / 1000)
+            warnAir(before, now)
+        else airLeft = Config.Gear.air end
+        lastAir = now
         SetEnableScuba(ped, true)
-        SetPedMaxTimeUnderwater(ped, Config.Gear.air + 0.0)
+        SetPedDiesInWater(ped, airLeft <= 0)
+        if airLeft > 0 then SetPlayerUnderwaterTimeRemaining(PlayerId(), 100.0) end
         if not gear then
             gear = true
             if Config.Gear.props then
@@ -125,7 +153,7 @@ local function setGear(on)
         gear = false
         dropProps()
         SetEnableScuba(ped, false)
-        SetPedMaxTimeUnderwater(ped, Config.Gear.normalAir)
+        SetPedDiesInWater(ped, true)
     end
 end
 
@@ -134,9 +162,11 @@ CreateThread(function()
         Wait(500)
         if state or gear then
             local ped = PlayerPedId()
-            if not state or IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) then setGear(false)
-            elseif IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) then setGear(true)
-            elseif gear and not IsEntityInWater(ped) then setGear(false) end
+            if IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) then setGear(false)
+            -- A shift that ends under water leaves the gear on until the diver is up.
+            elseif not state then setGear(gear and IsPedSwimmingUnderWater(ped))
+            elseif IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) or gear and IsEntityInWater(ped) then setGear(true)
+            else setGear(false) end
         end
     end
 end)
@@ -182,8 +212,8 @@ local function runLoop(id)
         local now = GetGameTimer()
         if now - lastLive < 100 then return end
         lastLive = now
-        local air = IsPedSwimmingUnderWater(PlayerPedId()) and math.max(0, math.floor(GetPlayerUnderwaterTimeRemaining(PlayerId()))) or nil
-        SendNUIMessage({ action = 'live', sonar = sonar, air = air, low = air ~= nil and air <= 30, progress = progress })
+        local air = gear and math.ceil(airLeft) or nil
+        SendNUIMessage({ action = 'live', sonar = sonar, air = air, airMax = Config.Gear.air, low = air ~= nil and air <= Config.Gear.lowAir, progress = progress })
     end
 
     while run == id and state and state.run do
