@@ -141,10 +141,10 @@ local function endShift(src, reason, now)
     local s = shifts[src]
     if not s then return false end
     shifts[src] = nil
+    TriggerClientEvent('rsg-salvage:client:shiftEnded', src) -- also at the character screen, where the player stays connected
     if now then
         remove(s.boat)
     else
-        TriggerClientEvent('rsg-salvage:client:shiftEnded', src)
         notify(src, reason, reason == 'shift_ended' and 'success' or 'warn')
         if s.done > 0 then notify(src, 'shift_summary', 'info', 'money', s.done, s.total) end
         SetTimeout(6000, function() remove(s.boat) end)
