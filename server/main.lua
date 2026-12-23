@@ -44,6 +44,7 @@ end
 
 -- Honest work: reputation through rsg-reputation when it runs. In its own thread, so the job never waits for it.
 local function addReputation(src, points)
+    Employment.Work(src, Config.Job, points) -- counts for the weekly job report of rsg-jobcentre
     local track = Config.Reputation and Config.Reputation.track
     if not track or (points or 0) <= 0 or GetResourceState('rsg-reputation') ~= 'started' then return end
     CreateThread(function()
@@ -172,6 +173,7 @@ Callback.register('hire', function(src)
     if not Config.OpenHiring then return fail('err_closed') end
     if core:IsDead(src) or not atDock(src) then return fail('err_counter') end
     if core:HasJob(src, Config.Job) then return fail('err_switch') end
+    if Employment.Apply(src, Config.Job) then return { ok = true } end -- rsg-jobcentre decides who gets the job
     if core:JobLimitReached(src, Config.Job) then return fail('err_limit') end
     if not core:SetJob(src, Config.Job, Config.Grade) then return fail('err_generic') end
     if Config.LogHire then core:Log('salvage', 'hire', { src = src, title = 'Hired as a salvage diver', level = 'info' }) end
@@ -317,7 +319,7 @@ guarded('sell', function(src, id)
         notify(src, full and 'sold_full' or 'sold', 'success', 'money', sum)
         if given > 0 then notify(src, 'got_scrap', 'info', nil, given) end
         local rep = Config.Reputation
-        if rep then addReputation(src, rep.load + (full and rep.full or 0)) end
+        addReputation(src, rep and rep.load + (full and rep.full or 0) or 1)
     end
     s.done, s.total, s.seen = s.done + found, s.total + sum, os.time()
     if DoesEntityExist(s.boat) then setFuel(s.boat) end

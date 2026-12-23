@@ -83,5 +83,8 @@ Position, job, boat and stage are checked on the server for every step. The clie
 Uses the shared webhook system of rsg-core, channel `salvage`. Set `set rsg_webhook_salvage "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Events: `hire`, `shift`, `load` (`Config.LogHire`, `LogShift`, `LogLoads`). Use `/webhooktest salvage` to check it.
 
+## 1.2.0: job centre
+With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

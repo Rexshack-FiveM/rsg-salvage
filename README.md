@@ -31,6 +31,9 @@ Logged: new divers (`Config.LogHire`), the end of every shift with pieces and ea
 ## Reputation
 Every load sold gives 3 points, and 1 extra for a full load. This is honest work, so it raises the Citizen reputation when rsg-reputation is running. Change it with `Config.Reputation`.
 
+## 1.2.0: job centre
+With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
